@@ -90,8 +90,13 @@ export default function Footer({ onSelectTool, setActiveTab }: FooterProps) {
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNavClick('faqs')} className="text-gray-500 dark:text-gray-400 hover:text-primary transition font-semibold">
+                <button onClick={() => handleNavClick('about')} className="text-gray-500 dark:text-gray-400 hover:text-primary transition font-semibold">
                   About Us
+                </button>
+              </li>
+              <li>
+                <button onClick={() => handleNavClick('faqs')} className="text-gray-500 dark:text-gray-400 hover:text-primary transition font-semibold">
+                  FAQs
                 </button>
               </li>
               <li>
@@ -157,8 +162,10 @@ export default function Footer({ onSelectTool, setActiveTab }: FooterProps) {
                   Technical Support
                 </button>
               </li>
-              <li className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-primary transition cursor-pointer font-semibold">
-                <a href="#privacy">Privacy Policy</a>
+              <li>
+                <button onClick={() => handleNavClick('privacy')} className="text-gray-500 dark:text-gray-400 hover:text-primary transition font-semibold text-left cursor-pointer">
+                  Privacy Policy
+                </button>
               </li>
             </ul>
           </div>

@@ -17,7 +17,10 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import Stats from './components/Stats';
 import FAQ from './components/FAQ';
+import About from './components/About';
+import PrivacyPolicy from './components/PrivacyPolicy';
 import Newsletter from './components/Newsletter';
+import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ToolWorkspace from './components/ToolWorkspace';
 import Toast from './components/Toast';
@@ -352,11 +355,20 @@ export default function App() {
           {/* Platform Stats Display */}
           <Stats />
 
+          {/* About Us section with requested textual guidelines */}
+          <About />
+
           {/* Collapsible FAQ Accordion */}
           <FAQ />
 
+          {/* Privacy Policy section containing privacy text */}
+          <PrivacyPolicy />
+
           {/* Inline Email Newsletter */}
           <Newsletter />
+
+          {/* Contact us form */}
+          <Contact addNotification={addNotification} />
 
         </div>
       )}

@@ -25,7 +25,8 @@ export default function Header({
     { id: 'top', label: 'Home' },
     { id: 'tools', label: 'All Tools' },
     { id: 'categories', label: 'Categories' },
-    { id: 'faqs', label: 'About Us' },
+    { id: 'about', label: 'About Us' },
+    { id: 'faqs', label: 'FAQs' },
     { id: 'contact', label: 'Contact Us' }
   ];
 
