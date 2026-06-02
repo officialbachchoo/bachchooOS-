@@ -157,6 +157,15 @@ export default function App() {
 
   const isHomePage = activeTab === 'top' || activeTab === 'tools' || activeTab === 'categories';
 
+  const handleSetActiveTab = (tabId: string) => {
+    setSelectedTool(null);
+    if (tabId === 'top') {
+      setSearchQuery('');
+      setSelectedCategory('all');
+    }
+    setActiveTab(tabId);
+  };
+
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
@@ -182,7 +191,7 @@ export default function App() {
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSetActiveTab}
         onGetStarted={handleGetStarted}
       />
 
@@ -426,10 +435,10 @@ export default function App() {
           const matched = TOOLS_DATA.find(t => t.id === toolId);
           if (matched) {
             handleSelectTool(matched);
-            setActiveTab('top');
+            handleSetActiveTab('top');
           }
         }}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSetActiveTab}
       />
 
       {/* Floating alert system area */}
