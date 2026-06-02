@@ -25,18 +25,15 @@ export default function PdfTools({ tool, addNotification, triggerConfetti }: Pdf
   const [dragActive, setDragActive] = React.useState(false);
 
   const handleDownload = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!outputBlobUrl) return;
-    try {
-      const link = document.createElement('a');
-      link.href = outputBlobUrl;
-      link.download = outputFileName;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      console.error('Programmatic download fallback failed. Relying on default.', err);
+    if (!outputBlobUrl) {
+      e.preventDefault();
+      return;
+    }
+    const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
+    if (isSandboxIframe) {
+      addNotification('Download initiated. If blocked by preview frame, click "Open in New Tab" next to the download button!', 'info');
+    } else {
+      addNotification('Download started successfully!', 'success');
     }
   };
 
@@ -593,7 +590,7 @@ export default function PdfTools({ tool, addNotification, triggerConfetti }: Pdf
 
             {/* Output Download Section */}
             {outputBlobUrl && (
-              <div className="border border-emerald-200/50 bg-emerald-50/10 rounded-2xl p-4 flex flex-col gap-3 dark:border-emerald-900/30 animate-in zoom-in-95 duration-200">
+              <div className="border border-emerald-200/50 bg-emerald-50/10 rounded-2xl p-4 flex flex-col gap-3.5 dark:border-emerald-900/30 animate-in zoom-in-95 duration-200">
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-1">
                     Output Generated Successfully
@@ -605,18 +602,38 @@ export default function PdfTools({ tool, addNotification, triggerConfetti }: Pdf
                     Weight: {outSize}
                   </span>
                 </div>
-                <a
-                  href={outputBlobUrl}
-                  download={outputFileName}
-                  onClick={handleDownload}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full rounded-xl bg-emerald-600 text-white font-bold text-xs py-3 text-center hover:bg-emerald-555 transition-all shadow-sm shadow-emerald-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
-                  id="pdf-download-btn"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Download Output File</span>
-                </a>
+
+                {typeof window !== 'undefined' && window.self !== window.top && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 leading-normal bg-amber-50/50 dark:bg-amber-950/20 p-2.5 rounded-lg border border-amber-200/50 dark:border-amber-900/30">
+                    💡 If download doesn't start in this preview frame, use <strong>Open in New Tab ↗</strong> to view or save.
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <a
+                    href={outputBlobUrl}
+                    download={outputFileName}
+                    onClick={handleDownload}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 text-center transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer animate-pulse"
+                    id="pdf-download-btn"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>Download File</span>
+                  </a>
+                  
+                  <a
+                    href={outputBlobUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl border border-emerald-600/35 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50/20 font-bold text-xs py-3 px-4 text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    id="pdf-open-btn"
+                    title="Open directly in a new window/tab to view or print/save"
+                  >
+                    <span>Open in New Tab ↗</span>
+                  </a>
+                </div>
               </div>
             )}
 

@@ -53,7 +53,13 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      addNotification(isLorem ? 'Dummy text downloaded successfully!' : 'Text output downloaded successfully!', 'success');
+      
+      const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
+      if (isSandboxIframe) {
+        addNotification(isLorem ? 'Download triggered. Inside sandbox? Use "Copy Content" or open in New Tab as a fallback!' : 'Download triggered. Inside sandbox? Use "Copy Content" or open in New Tab as a fallback!', 'info');
+      } else {
+        addNotification(isLorem ? 'Dummy text downloaded successfully!' : 'Text output downloaded successfully!', 'success');
+      }
     } catch {
       addNotification('Error downloading file.', 'error');
     }

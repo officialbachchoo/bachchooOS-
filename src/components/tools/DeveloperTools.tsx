@@ -219,7 +219,13 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      addNotification('QR graphic downloaded successfully!', 'success');
+      
+      const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
+      if (isSandboxIframe) {
+        addNotification('QR download triggered! Inside sandbox? You can also right-click the QR image to save directly!', 'info');
+      } else {
+        addNotification('QR graphic downloaded successfully!', 'success');
+      }
     } catch {
       addNotification('Error downloading QR PNG.', 'error');
     }
@@ -241,7 +247,13 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      addNotification('Output file downloaded successfully!', 'success');
+      
+      const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
+      if (isSandboxIframe) {
+        addNotification(`Formatted ${ext.toUpperCase()} generated! Inside sandbox? copy with clipboard or open app in a new tab if download is blocked!`, 'info');
+      } else {
+        addNotification('Output file downloaded successfully!', 'success');
+      }
     } catch {
       addNotification('Error downloading file.', 'error');
     }
