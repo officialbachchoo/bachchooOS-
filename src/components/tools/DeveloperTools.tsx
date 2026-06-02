@@ -16,6 +16,8 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
   const [inputText, setInputText] = React.useState('');
   const [outputText, setOutputText] = React.useState('');
   const [copied, setCopied] = React.useState(false);
+  const [downloadClicked, setDownloadClicked] = React.useState(false);
+  const [qrDownloadClicked, setQrDownloadClicked] = React.useState(false);
 
   // 16. JSON Formatter States
   const [jsonError, setJsonError] = React.useState<string | null>(null);
@@ -38,7 +40,14 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
     setJsonError(null);
     setCopied(false);
     setQrMatrix([]);
+    setDownloadClicked(false);
+    setQrDownloadClicked(false);
   }, [tool.id]);
+
+  React.useEffect(() => {
+    setDownloadClicked(false);
+    setQrDownloadClicked(false);
+  }, [inputText]);
 
   // Handle visual copy highlights
   const copyToClipboard = (text: string) => {
@@ -208,8 +217,29 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
   };
 
   const downloadQRPng = () => {
-    const canvas = qrCanvasRef.current;
-    if (!canvas) return;
+    let canvas = qrCanvasRef.current;
+    if (!canvas || qrMatrix.length === 0) {
+      if (!inputText) {
+        addNotification('Please enter a URL or alphanumeric query first.', 'error');
+        return;
+      }
+      // Auto-generate QR code matrix
+      try {
+        const matrix = QRCode.generate(inputText);
+        setQrMatrix(matrix);
+        drawQRCodeCanvas(matrix);
+        canvas = qrCanvasRef.current;
+      } catch {
+        addNotification('Error generating QR code.', 'error');
+        return;
+      }
+    }
+
+    if (!canvas) {
+      addNotification('Error preparing QR canvas.', 'error');
+      return;
+    }
+
     try {
       const link = document.createElement('a');
       link.download = `bachchooOS_qr_${Date.now().toString().slice(-4)}.png`;
@@ -218,25 +248,64 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
       link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      setTimeout(() => {
+        document.body.removeChild(link);
+      }, 100);
       
-      const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
-      if (isSandboxIframe) {
-        addNotification('QR download triggered! Inside sandbox? You can also right-click the QR image to save directly!', 'info');
-      } else {
-        addNotification('QR graphic downloaded successfully!', 'success');
-      }
+      setQrDownloadClicked(true);
+      addNotification('QR graphic download initiated!', 'success');
     } catch {
       addNotification('Error downloading QR PNG.', 'error');
     }
   };
 
   const downloadOutputAsFile = () => {
-    if (!outputText) return;
+    let textToDownload = outputText;
+    if (!textToDownload) {
+      if (!inputText) {
+        addNotification('Cannot download empty content. Please enter some text first!', 'error');
+        return;
+      }
+      // Automate processing based on tool ID!
+      if (tool.id === 'json-formatter') {
+        try {
+          const parsed = JSON.parse(inputText);
+          textToDownload = JSON.stringify(parsed, null, 2);
+          setOutputText(textToDownload);
+          setJsonError(null);
+        } catch (e: any) {
+          setJsonError(e.message || 'Invalid JSON syntax error!');
+          addNotification('Invalid JSON syntax. Please verify input.', 'error');
+          return;
+        }
+      } else if (tool.id === 'base64-converter') {
+        try {
+          textToDownload = btoa(unescape(encodeURIComponent(inputText)));
+          setOutputText(textToDownload);
+        } catch {
+          addNotification('Error converting text to Base64.', 'error');
+          return;
+        }
+      } else if (tool.id === 'url-encoder') {
+        try {
+          textToDownload = encodeURIComponent(inputText);
+          setOutputText(textToDownload);
+        } catch {
+          addNotification('Error converting URL string formatting.', 'error');
+          return;
+        }
+      }
+    }
+
+    if (!textToDownload) {
+      addNotification('No output generated to download.', 'error');
+      return;
+    }
+
     try {
       const ext = tool.id === 'json-formatter' ? 'json' : 'txt';
       const mime = tool.id === 'json-formatter' ? 'application/json' : 'text/plain';
-      const blob = new Blob([outputText], { type: `${mime};charset=utf-8` });
+      const blob = new Blob([textToDownload], { type: `${mime};charset=utf-8` });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -245,15 +314,13 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
       link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 100);
       
-      const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
-      if (isSandboxIframe) {
-        addNotification(`Formatted ${ext.toUpperCase()} generated! Inside sandbox? copy with clipboard or open app in a new tab if download is blocked!`, 'info');
-      } else {
-        addNotification('Output file downloaded successfully!', 'success');
-      }
+      setDownloadClicked(true);
+      addNotification('Output file downloaded successfully!', 'success');
     } catch {
       addNotification('Error downloading file.', 'error');
     }
@@ -415,16 +482,20 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
                 />
               </div>
 
-              {qrMatrix.length > 0 ? (
-                <button
-                  onClick={downloadQRPng}
-                  className="w-full rounded-xl bg-emerald-650 text-white font-bold text-xs py-3.5 text-center hover:bg-emerald-555 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                  id="qr-download-btn"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Download QR PNG</span>
-                </button>
-              ) : (
+              <button
+                onClick={downloadQRPng}
+                className={`w-full rounded-xl font-bold text-xs py-3.5 text-center border transition-all duration-150 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
+                  qrDownloadClicked
+                    ? 'bg-black border-black hover:bg-neutral-900 text-white dark:bg-stone-900 dark:hover:bg-stone-800 dark:border-stone-800'
+                    : 'bg-emerald-600 border-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                }`}
+                id="qr-download-btn"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download QR PNG</span>
+              </button>
+
+              {qrMatrix.length === 0 && (
                 <p className="text-[11px] text-gray-400/80 leading-relaxed max-w-xs font-semibold uppercase tracking-wider scale-95 py-2 animate-pulse">
                   Input content and execute action to render QR modules. Output supports instant phone scans.
                 </p>
@@ -518,10 +589,15 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
                   className="w-full h-80 p-4 rounded-2xl border border-gray-150 bg-gray-50 dark:bg-gray-950 text-sm focus:outline-hidden text-gray-800 dark:text-gray-200 dark:border-gray-800 font-mono"
                   id="dev-tool-output"
                 />
-                 {outputText && (
                   <div className="absolute right-3.5 top-3.5 flex items-center gap-1.5">
                     <button
-                      onClick={() => copyToClipboard(outputText)}
+                      onClick={() => {
+                        if (!outputText) {
+                          addNotification('No output content generated to copy yet!', 'error');
+                          return;
+                        }
+                        copyToClipboard(outputText);
+                      }}
                       className="p-2 bg-white rounded-xl shadow-xs border border-gray-150 hover:bg-gray-50 hover:border-gray-200 cursor-pointer transition active:scale-95 dark:bg-gray-900 dark:border-gray-800 text-gray-650 dark:text-gray-300"
                       title="Copy output"
                     >
@@ -529,13 +605,16 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
                     </button>
                     <button
                       onClick={downloadOutputAsFile}
-                      className="p-2 bg-white rounded-xl shadow-xs border border-gray-150 hover:bg-gray-50 hover:border-gray-200 cursor-pointer transition active:scale-95 dark:bg-gray-900 dark:border-gray-800 text-gray-650 dark:text-gray-300"
+                      className={`p-2 rounded-xl shadow-xs border transition duration-150 cursor-pointer active:scale-95 ${
+                        downloadClicked
+                          ? 'bg-black border-black hover:bg-neutral-900 text-white dark:bg-stone-900 dark:hover:bg-stone-800 dark:border-stone-800'
+                          : 'bg-emerald-600 border-emerald-600 hover:bg-emerald-700 text-white'
+                      }`}
                       title="Download output file"
                     >
                       <Download className="h-4.5 w-4.5" />
                     </button>
                   </div>
-                )}
               </div>
             </div>
           </div>

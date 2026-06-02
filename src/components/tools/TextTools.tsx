@@ -14,6 +14,7 @@ interface TextToolsProps {
 export default function TextTools({ tool, addNotification, triggerConfetti }: TextToolsProps) {
   const [inputText, setInputText] = React.useState('');
   const [copied, setCopied] = React.useState(false);
+  const [downloadClicked, setDownloadClicked] = React.useState(false);
 
   // 1. Text Diff Checker States
   const [originalText, setOriginalText] = React.useState('Enter some original draft text here for comparison.');
@@ -28,7 +29,12 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
   React.useEffect(() => {
     setInputText('');
     setCopied(false);
+    setDownloadClicked(false);
   }, [tool.id]);
+
+  React.useEffect(() => {
+    setDownloadClicked(false);
+  }, [inputText]);
 
   const copyToClipboard = (text: string) => {
     if (!text) return;
@@ -39,7 +45,10 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
   };
 
   const downloadTextFile = () => {
-    if (!inputText) return;
+    if (!inputText) {
+      addNotification('Cannot download empty content. Please enter some text first!', 'error');
+      return;
+    }
     const isLorem = tool.id === 'lorem-generator';
     try {
       const blob = new Blob([inputText], { type: 'text/plain;charset=utf-8' });
@@ -51,15 +60,13 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
       link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 100);
       
-      const isSandboxIframe = typeof window !== 'undefined' && window.self !== window.top;
-      if (isSandboxIframe) {
-        addNotification(isLorem ? 'Download triggered. Inside sandbox? Use "Copy Content" or open in New Tab as a fallback!' : 'Download triggered. Inside sandbox? Use "Copy Content" or open in New Tab as a fallback!', 'info');
-      } else {
-        addNotification(isLorem ? 'Dummy text downloaded successfully!' : 'Text output downloaded successfully!', 'success');
-      }
+      setDownloadClicked(true);
+      addNotification(isLorem ? 'Dummy text download initiated!' : 'Text output download initiated!', 'success');
     } catch {
       addNotification('Error downloading file.', 'error');
     }
@@ -350,8 +357,11 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
               </button>
               <button
                 onClick={downloadTextFile}
-                disabled={!inputText}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:bg-gray-50 text-emerald-600 disabled:opacity-50 dark:border-gray-800 dark:text-emerald-400 dark:hover:bg-gray-900 cursor-pointer transition active:scale-95"
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition duration-150 cursor-pointer active:scale-95 ${
+                  downloadClicked 
+                    ? 'bg-black hover:bg-neutral-900 border-black text-white dark:bg-stone-900 dark:hover:bg-stone-800 dark:border-stone-800'
+                    : 'bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white shadow-sm'
+                }`}
               >
                 <Download className="h-4 w-4" />
                 <span>Download (.txt)</span>
@@ -507,7 +517,7 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
                       max="15"
                       value={loremQuantity}
                       onChange={(e) => setLoremQuantity(parseInt(e.target.value))}
-                      className="w-full accent-blue-650"
+                      className="w-full accent-blue-600"
                     />
                   </div>
 
