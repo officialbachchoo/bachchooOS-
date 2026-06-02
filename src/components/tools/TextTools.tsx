@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   FileText, Baseline, CaseSensitive, Binary, Diff, 
-  Copy, Check, FileInput, Columns, Trash, RefreshCw, Hash 
+  Copy, Check, FileInput, Columns, Trash, RefreshCw, Hash, Download 
 } from 'lucide-react';
 import { Tool } from '../../types';
 
@@ -36,6 +36,27 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
     setCopied(true);
     addNotification('Output copied to clipboard!', 'success');
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const downloadTextFile = () => {
+    if (!inputText) return;
+    const isLorem = tool.id === 'lorem-generator';
+    try {
+      const blob = new Blob([inputText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${tool.id}_output.txt`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      addNotification(isLorem ? 'Dummy text downloaded successfully!' : 'Text output downloaded successfully!', 'success');
+    } catch {
+      addNotification('Error downloading file.', 'error');
+    }
   };
 
   // 11. Word Counter metrics
@@ -311,7 +332,7 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
               id="text-tool-textarea"
             />
 
-            {/* Quick action utility buttons */}
+             {/* Quick action utility buttons */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => copyToClipboard(inputText)}
@@ -320,6 +341,14 @@ export default function TextTools({ tool, addNotification, triggerConfetti }: Te
               >
                 {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
                 <span>Copy Content</span>
+              </button>
+              <button
+                onClick={downloadTextFile}
+                disabled={!inputText}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:bg-gray-50 text-emerald-600 disabled:opacity-50 dark:border-gray-800 dark:text-emerald-400 dark:hover:bg-gray-900 cursor-pointer transition active:scale-95"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download (.txt)</span>
               </button>
               <button
                 onClick={() => setInputText('')}

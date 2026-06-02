@@ -24,6 +24,22 @@ export default function PdfTools({ tool, addNotification, triggerConfetti }: Pdf
   const [splitRange, setSplitRange] = React.useState('1-3');
   const [dragActive, setDragActive] = React.useState(false);
 
+  const handleDownload = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!outputBlobUrl) return;
+    try {
+      const link = document.createElement('a');
+      link.href = outputBlobUrl;
+      link.download = outputFileName;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      console.error('Programmatic download fallback failed. Relying on default.', err);
+    }
+  };
+
   // Clear states when tools change
   React.useEffect(() => {
     setSelectedFiles([]);
@@ -592,6 +608,9 @@ export default function PdfTools({ tool, addNotification, triggerConfetti }: Pdf
                 <a
                   href={outputBlobUrl}
                   download={outputFileName}
+                  onClick={handleDownload}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full rounded-xl bg-emerald-600 text-white font-bold text-xs py-3 text-center hover:bg-emerald-555 transition-all shadow-sm shadow-emerald-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
                   id="pdf-download-btn"
                 >

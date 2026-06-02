@@ -21,6 +21,22 @@ export default function ImageTools({ tool, addNotification, triggerConfetti }: I
   const [origSizeText, setOrigSizeText] = React.useState('');
   const [newSizeText, setNewSizeText] = React.useState('');
 
+  const handleDownload = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!outputBlobUrl) return;
+    try {
+      const link = document.createElement('a');
+      link.href = outputBlobUrl;
+      link.download = outputFileName;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      console.error('Programmatic download fallback failed. Relying on default.', err);
+    }
+  };
+
   // 1. Image Compressor States
   const [quality, setQuality] = React.useState<number>(75);
 
@@ -650,6 +666,9 @@ export default function ImageTools({ tool, addNotification, triggerConfetti }: I
                 <a
                   href={outputBlobUrl}
                   download={outputFileName}
+                  onClick={handleDownload}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full rounded-xl bg-emerald-650 text-white font-bold text-xs py-3 text-center hover:bg-emerald-555 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Download className="h-4 w-4" />

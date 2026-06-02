@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles, Sun, Moon, Laptop, Menu, X, ArrowRight } from 'lucide-react';
+import Logo from './Logo';
 
 interface HeaderProps {
   darkMode: boolean;
@@ -50,9 +51,7 @@ export default function Header({
           className="flex cursor-pointer items-center gap-2.5 transition-transform duration-200 active:scale-95"
           id="hdr-logo-container"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-tr from-primary to-blue-500 shadow-md shadow-primary/20">
-            <span className="font-display text-lg font-bold text-white">b</span>
-          </div>
+          <Logo className="h-9 w-9" />
           <div className="flex flex-col">
             <span className="font-display text-lg font-extrabold tracking-tight text-[#0f172a] dark:text-white">
               bachchoo<span className="text-primary dark:text-blue-400">OS</span>

@@ -214,10 +214,36 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
       const link = document.createElement('a');
       link.download = `bachchooOS_qr_${Date.now().toString().slice(-4)}.png`;
       link.href = canvas.toDataURL('image/png');
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       addNotification('QR graphic downloaded successfully!', 'success');
     } catch {
       addNotification('Error downloading QR PNG.', 'error');
+    }
+  };
+
+  const downloadOutputAsFile = () => {
+    if (!outputText) return;
+    try {
+      const ext = tool.id === 'json-formatter' ? 'json' : 'txt';
+      const mime = tool.id === 'json-formatter' ? 'application/json' : 'text/plain';
+      const blob = new Blob([outputText], { type: `${mime};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${tool.id}_output.${ext}`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      addNotification('Output file downloaded successfully!', 'success');
+    } catch {
+      addNotification('Error downloading file.', 'error');
     }
   };
 
@@ -480,14 +506,23 @@ export default function DeveloperTools({ tool, addNotification, triggerConfetti 
                   className="w-full h-80 p-4 rounded-2xl border border-gray-150 bg-gray-50 dark:bg-gray-950 text-sm focus:outline-hidden text-gray-800 dark:text-gray-200 dark:border-gray-800 font-mono"
                   id="dev-tool-output"
                 />
-                {outputText && (
-                  <button
-                    onClick={() => copyToClipboard(outputText)}
-                    className="absolute right-3.5 top-3.5 p-2 bg-white rounded-xl shadow-xs border border-gray-150 hover:bg-gray-50 hover:border-gray-200 cursor-pointer transition active:scale-95 dark:bg-gray-900 dark:border-gray-800"
-                    title="Copy output"
-                  >
-                    {copied ? <Check className="h-4.5 w-4.5 text-emerald-500" /> : <Copy className="h-4.5 w-4.5" />}
-                  </button>
+                 {outputText && (
+                  <div className="absolute right-3.5 top-3.5 flex items-center gap-1.5">
+                    <button
+                      onClick={() => copyToClipboard(outputText)}
+                      className="p-2 bg-white rounded-xl shadow-xs border border-gray-150 hover:bg-gray-50 hover:border-gray-200 cursor-pointer transition active:scale-95 dark:bg-gray-900 dark:border-gray-800 text-gray-650 dark:text-gray-300"
+                      title="Copy output"
+                    >
+                      {copied ? <Check className="h-4.5 w-4.5 text-emerald-500" /> : <Copy className="h-4.5 w-4.5" />}
+                    </button>
+                    <button
+                      onClick={downloadOutputAsFile}
+                      className="p-2 bg-white rounded-xl shadow-xs border border-gray-150 hover:bg-gray-50 hover:border-gray-200 cursor-pointer transition active:scale-95 dark:bg-gray-900 dark:border-gray-800 text-gray-650 dark:text-gray-300"
+                      title="Download output file"
+                    >
+                      <Download className="h-4.5 w-4.5" />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Instagram, Twitter, Linkedin, Facebook, Heart, ExternalLink } from 'lucide-react';
+import Logo from './Logo';
 
 interface FooterProps {
   onSelectTool: (toolId: string) => void;
@@ -24,9 +25,7 @@ export default function Footer({ onSelectTool, setActiveTab }: FooterProps) {
           {/* Brand/About */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary shadow-xs">
-                <span className="font-display text-lg font-bold text-white">b</span>
-              </div>
+              <Logo className="h-9 w-9" />
               <span className="font-display text-lg font-extrabold text-[#0f172a] dark:text-white">
                 bachchoo<span className="text-primary dark:text-blue-400">OS</span>
               </span>
@@ -171,7 +170,7 @@ export default function Footer({ onSelectTool, setActiveTab }: FooterProps) {
             <span>© 2026 bachchooOS. All Rights Reserved.</span>
             <span className="hidden sm:inline">•</span>
             <span className="flex items-center gap-1">
-              Made with <Heart className="h-3 w-3 text-rose-500 fill-rose-500" /> offline for professionals
+              Made with <Heart className="h-3 w-3 text-rose-500 fill-rose-500" /> by bachchooos
             </span>
           </div>
 
