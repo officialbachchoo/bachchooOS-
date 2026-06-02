@@ -1,0 +1,6 @@
+{
+  "name": "bachchooOS",
+  "description": "An All-in-One Free Online Tools Platform providing powerful browser-based tools for PDFs, Images, Text, and Developers instantly without logins or API keys.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
